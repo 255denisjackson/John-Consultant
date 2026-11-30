@@ -99,8 +99,8 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 <label for="amt">Loan amount (TZS)</label><input id="amt" type="number" min="1000000" max="70000000" step="500000" value="20000000" inputmode="numeric">
 <label for="mon">Repayment period</label>
 <select id="mon"><option value="6">6 months</option><option value="12">12 months</option><option value="18">18 months</option><option value="24" selected>24 months</option></select>
-<div class="out"><span class="small">Estimated monthly payment</span><strong id="pay">—</strong><span class="small" id="tot"></span></div>
-<p class="small">Estimate only. Interest is 3.5% per month on the reducing balance. If you finish early, interest stops immediately.</p>
+<label for="lt">Loan type</label><select id="lt"><option value="new">New loan</option><option value="top">Top-up (existing balance)</option></select><div id="tpw" style="display:none"><label for="tb">Existing balance to clear (TZS)</label><input id="tb" type="number" min="0" step="100000" value="0" inputmode="numeric"></div><div class="out"><span class="small">Estimated monthly installment</span><strong id="pay">—</strong><span class="small" id="tot"></span><dl id="bk" class="small" style="margin:12px 0 0;display:grid;grid-template-columns:1fr auto;gap:2px 12px"></dl></div>
+<p class="small">Estimate only. Interest is 3.5% per month on the reducing balance. The installment includes fees, insurance, tracking monitoring and maintenance. If you finish early, interest stops immediately.</p>
 </div>
 </div></div>
 
@@ -159,8 +159,8 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 <div><label for="f6">Car registration number</label><input id="f6" placeholder="T 123 ABC"></div>
 <div><label for="f7">Area of residence</label><input id="f7"></div>
 <div><label for="f8">Loan amount needed (TZS)</label><input id="f8" type="number" max="70000000"></div>
-<div class="full"><label for="f9">Photo of the car</label><input id="f9" type="file" accept="image/*"><span class="small">Please send the photo on WhatsApp after your message opens.</span></div>
-</div><p><button class="btn" id="send" type="button">Send application</button></p></div>
+<div class="full"><label for="f9">Photo of the car</label><input id="f9" type="file" accept="image/*"><span class="small">Your photo is saved with your application. You can also send it in the WhatsApp chat.</span></div>
+</div><p><button class="btn" id="send" type="button">Send application</button> <a class="btn ghost" id="wlink" style="display:none" target="_blank" rel="noopener">Open WhatsApp</a></p></div>
 </div></section>
 
 <section id="faq"><div class="wrap">
@@ -191,11 +191,18 @@ function toast(m){var t=$("toast");t.textContent=m;t.style.display="block";setTi
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 
 /* calculator */
-function calc(){var P=+$("amt").value,n=+$("mon").value,r=.035;
- if(!P||P<=0){$("pay").textContent="—";$("tot").textContent="";return}
+function calc(){
+ var P=+$("amt").value,n=+$("mon").value,top=$("lt").value==="top",tb=top?(+$("tb").value||0):0,bk=$("bk");
+ $("tpw").style.display=top?"block":"none";
+ if(!P||P<=0){$("pay").textContent="—";$("tot").textContent="";bk.innerHTML="";return}
  if(P>7e7){P=7e7;$("amt").value=P}
- var m=P*r/(1-Math.pow(1+r,-n));$("pay").textContent="TZS "+fmt(Math.round(m));$("tot").textContent="Total over "+n+" months: TZS "+fmt(Math.round(m*n))}
-$("amt").oninput=$("mon").onchange=calc;calc();
+ if(tb>P){tb=P;$("tb").value=P}
+ var r=.035,disb=P-tb,appr=.125*disb*1.18,app=50000*1.18,jr=top?0:50000,ti=top?0:165000,di=top?0:50000,td=top?0:50000;
+ var cap=P+appr+app+jr+ti,ins=.007*cap,mon=30000+ins+3540,inst=cap*r/(1-Math.pow(1+r,-n))+mon+(di+td)/n,tot=inst*n,intr=tot-cap-mon*n-(di+td);
+ $("pay").textContent="TZS "+fmt(Math.round(inst));$("tot").textContent="Total payable over "+n+" months: TZS "+fmt(Math.round(tot));
+ var rows=[["You receive",disb],["Appraisal fee",appr],["Application fee",app],["Joint registration",jr],["Tracking installation",ti],["Monthly monitoring",30000],["Monthly insurance",ins],["Monthly maintenance",3540],["Total interest",intr]];
+ bk.innerHTML=rows.filter(function(x){return x[1]>0}).map(function(x){return "<dt>"+x[0]+"</dt><dd style=\"margin:0;text-align:right\">"+fmt(Math.round(x[1]))+"</dd>"}).join("")}
+$("amt").oninput=$("mon").onchange=$("lt").onchange=$("tb").oninput=calc;calc();
 
 /* auto-generated vehicle pictures */
 function shade(h,a){var n=parseInt(h.slice(1),16),r=Math.max(0,Math.min(255,(n>>16)+a)),g=Math.max(0,Math.min(255,((n>>8)&255)+a)),b=Math.max(0,Math.min(255,(n&255)+a));return"rgb("+r+","+g+","+b+")"}
@@ -244,11 +251,22 @@ $("th").onclick=function(e){e.preventDefault();var r=document.documentElement,d=
 
 /* contact and application */
 $("wa").href="https://wa.me/"+PHONE;$("tel").href="tel:+"+PHONE;
+var SHEET_URL=""; // owner: paste the Google Apps Script web app URL here
+function saveLead(){
+ if(!SHEET_URL)return;
+ var g=function(i){return $(i).value.trim()};
+ var d={name:g("f1"),phone:g("f2"),nida:g("f3"),loan:g("f4"),car:g("f5"),reg:g("f6"),area:g("f7"),amount:g("f8"),photo:""};
+ var post=function(){try{fetch(SHEET_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify(d)})}catch(e){}};
+ var f=$("f9").files[0];
+ if(!f){post();return}
+ var img=new Image(),u=URL.createObjectURL(f);
+ img.onload=function(){var s=Math.min(1,1000/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=img.width*s;c.height=img.height*s;c.getContext("2d").drawImage(img,0,0,c.width,c.height);d.photo=c.toDataURL("image/jpeg",.7);URL.revokeObjectURL(u);post()};
+ img.onerror=post;img.src=u}
 $("send").onclick=function(){
  var g=function(i){return $(i).value.trim()};
  if(!g("f1")||!g("f2")){toast("Please enter your name and phone number");return}
  var m="New loan application%0A"+[["Name","f1"],["Phone","f2"],["NIDA","f3"],["Loan","f4"],["Car","f5"],["Registration","f6"],["Area","f7"],["Amount (TZS)","f8"]].map(function(x){return x[0]+": "+encodeURIComponent(g(x[1])||"-")}).join("%0A");
- window.open("https://wa.me/"+PHONE+"?text="+m,"_blank","noopener");toast("Opening WhatsApp")};
+ saveLead();var a=$("wlink");a.href="https://wa.me/"+PHONE+"?text="+m;a.style.display="inline-block";a.click();toast("Opening WhatsApp. If nothing opens, tap Open WhatsApp.")};
 </script>
 </body>
 </html>
