@@ -1,4 +1,4 @@
-# John John Consultant
+# John Loan Consultant
 
 Website for a car-backed loan and vehicle sales agent in Dar es Salaam, Tanzania.
 
