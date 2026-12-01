@@ -92,6 +92,7 @@ input[type=range]{padding:0;height:8px;accent-color:var(--amber);margin:18px 0 4
 .lab{font-weight:600;font-size:.95rem;margin:16px 0 8px}
 .chips{display:flex;gap:8px}
 .chips button{flex:1;padding:10px 0;border:2px solid var(--line);background:transparent;color:var(--text);border-radius:10px;font:700 .95rem "Bricolage Grotesque",sans-serif;cursor:pointer;transition:background .15s,border-color .15s}
+.chips input{flex:0 0 64px;width:64px;padding:8px 4px;text-align:center;font-weight:700;border:2px solid var(--line)}
 .chips button:hover{border-color:var(--amber)}.chips button.on{border-color:var(--amber);background:var(--amber);color:#fff}
 .out{text-align:center;margin-top:20px}.out strong{color:var(--text)}
 .bkd{margin-top:12px;border:0;padding:0}.bkd summary{font-size:.95rem;color:var(--amberd)}
@@ -137,8 +138,9 @@ body{padding-bottom:72px}#toast{bottom:calc(84px + env(safe-area-inset-bottom,0p
 <div class="rl"><span>1M</span><span>35M</span><span>70M</span></div>
 <div id="tpw" hidden><label for="tb">Existing balance to clear (TZS)</label><input id="tb" type="number" min="0" step="100000" value="0" inputmode="numeric"></div>
 <div class="lab">Repayment period</div>
-<div class="chips" id="chips" role="group" aria-label="Repayment period"><button type="button" data-m="6">6 mo</button><button type="button" data-m="12">12 mo</button><button type="button" data-m="18">18 mo</button><button type="button" data-m="24" class="on">24 mo</button></div>
+<div class="chips" id="chips" role="group" aria-label="Repayment period"><button type="button" data-m="6">6 mo</button><button type="button" data-m="12">12 mo</button><button type="button" data-m="18">18 mo</button><button type="button" data-m="24" class="on">24 mo</button><input id="mn" type="number" min="1" max="24" value="24" aria-label="Custom months" title="Custom months (1 to 24)"></div>
 <input type="hidden" id="lt" value="new"><input type="hidden" id="mon" value="24">
+<details class="bkd" id="opt"><summary>Deductions (valuation fee, other charges)</summary><label for="vf">Valuation fee (TZS)</label><input id="vf" type="number" min="0" step="1000" value="0" inputmode="numeric"><label for="oc">Other charges, installation transport (TZS)</label><input id="oc" type="number" min="0" step="1000" value="0" inputmode="numeric"></details>
 <div class="out"><span class="small">Your estimated monthly installment</span><strong id="pay">—</strong><span class="small" id="tot"></span></div>
 <details class="bkd"><summary>See the full breakdown</summary><dl id="bk"></dl></details>
 <a class="btn full" id="useit" href="#apply">Apply for this loan</a>
@@ -237,27 +239,40 @@ function fmt(n){return Number(n).toLocaleString("en-US")}
 function toast(m){var t=$("toast");t.textContent=m;t.style.display="block";setTimeout(function(){t.style.display="none"},2600)}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 
-/* calculator */
+/* calculator (follows the LBF Excel, EezyTrack sheet) */
+var FEES={rate:.035,apprPct:.125,vat:1.18,appFee:50000,jr:0,trackInst:165000,deInst:50000,title:50000,monitor:40000,insPct:.007,maint:3540};
+function fmt2(n){return Number(n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})}
 function digits(v){return +String(v).replace(/\D/g,"")}
 var shown=0,last=null;
 function anim(to){var from=shown,t0=performance.now();shown=to;
- if(matchMedia("(prefers-reduced-motion:reduce)").matches){$("pay").textContent="TZS "+fmt(to);return}
- (function s(t){var k=Math.min(1,(t-t0)/350),e=1-Math.pow(1-k,3);$("pay").textContent="TZS "+fmt(Math.round(from+(to-from)*e));if(k<1)requestAnimationFrame(s)})(t0)}
+ if(matchMedia("(prefers-reduced-motion:reduce)").matches){$("pay").textContent="TZS "+fmt2(to);return}
+ (function s(t){var k=Math.min(1,(t-t0)/350),e=1-Math.pow(1-k,3);$("pay").textContent="TZS "+fmt2(k<1?from+(to-from)*e:to);if(k<1)requestAnimationFrame(s)})(t0)}
 function calc(){
- var P=Math.min(digits($("amt").value),7e7),n=+$("mon").value,top=$("lt").value==="top",tb=top?(+$("tb").value||0):0,bk=$("bk");
- $("tpw").hidden=!top;
+ var F=FEES,P=Math.min(digits($("amt").value),7e7),n=Math.max(1,Math.min(24,+$("mon").value||1)),top=$("lt").value==="top",tb=top?(+$("tb").value||0):0,vf=top?0:(+$("vf").value||0),oc=top?0:(+$("oc").value||0),bk=$("bk");
+ $("tpw").hidden=!top;$("opt").hidden=top;
  if(!P){$("pay").textContent="—";$("tot").textContent="Enter an amount up to 70,000,000";bk.innerHTML="";shown=0;return}
  if(tb>P){tb=P;$("tb").value=P}
- var r=.035,disb=P-tb,appr=.125*disb*1.18,app=50000*1.18,jr=top?0:50000,ti=top?0:165000,di=top?0:50000,td=top?0:50000;
- var cap=P+appr+app+jr+ti,ins=.007*cap,mon=30000+ins+3540,inst=cap*r/(1-Math.pow(1+r,-n))+mon+(di+td)/n,tot=inst*n,intr=tot-cap-mon*n-(di+td);
- last={P:P,n:n,top:top,tb:tb,disb:disb,inst:inst,tot:tot,intr:intr};anim(Math.round(inst));$("tot").textContent="Total payable over "+n+" months: TZS "+fmt(Math.round(tot));
- var rows=[["You receive",disb],["Appraisal fee",appr],["Application fee",app],["Joint registration",jr],["Tracking installation",ti],["Monthly monitoring",30000],["Monthly insurance",ins],["Monthly maintenance",3540],["Total interest",intr]];
- last.rows=rows;bk.innerHTML=rows.filter(function(x){return x[1]>0}).map(function(x){return "<dt>"+x[0]+"</dt><dd>"+fmt(Math.round(x[1]))+"</dd>"}).join("")}
+ var disb=P-tb-vf-oc,appr=F.apprPct*(top?P-tb:P)*F.vat,app=F.appFee*F.vat,jr=F.jr,ti=top?0:F.trackInst,di=top?0:F.deInst,td=top?0:F.title;
+ var capc=appr+app+jr+ti,cap=P+capc,ins=F.insPct*cap,mon=F.monitor+ins+F.maint;
+ var inst=cap*F.rate/(1-Math.pow(1+F.rate,-n))+mon+(di+td)/n,tot=inst*n,intr=tot-cap-mon*n-(di+td);
+ var R=[];
+ if(top)R.push(["Top-up balance",tb]);
+ R.push(["Loan amount",P]);
+ if(vf)R.push(["Less: valuation fee",vf]);
+ if(oc)R.push(["Less: other charges (installation transport)",oc]);
+ R.push(["Disbursed loan",disb],["Loan term",n+" months"],["Interest rate",(F.rate*100).toFixed(2)+"%"],["Appraisal fees (on take home)",appr],["Application fee",app]);
+ if(jr)R.push(["Joint registration",jr]);if(ti)R.push(["Tracking installation",ti]);if(di)R.push(["Tracking de-installation",di]);if(td)R.push(["Title discharge fee",td]);
+ R.push(["Monthly tracking monitoring cost",F.monitor],["Monthly insurance cost",ins],["Monthly maintenance fee",F.maint],["Capitalized costs",capc],["Capitalized loan",cap],["Total interest",intr],["Total loan payable",tot],["Monthly installment payable",inst],["Effective interest rate (p.m)",(F.rate*100).toFixed(2)+"%"],["Effective interest rate (p.a)",(F.rate*1200).toFixed(2)+"%"]);
+ last={P:P,n:n,top:top,tb:tb,disb:disb,inst:inst,tot:tot,intr:intr,rows:R};
+ anim(inst);$("tot").textContent="Total payable over "+n+" months: TZS "+fmt2(tot);
+ bk.innerHTML=R.map(function(x){return "<dt>"+x[0]+"</dt><dd>"+(typeof x[1]==="number"?fmt2(x[1]):x[1])+"</dd>"}).join("")}
 $("amt").oninput=function(){var v=Math.min(digits(this.value),7e7);this.value=v?fmt(v):"";$("rng").value=v;calc()};
 $("rng").oninput=function(){$("amt").value=fmt(+this.value);calc()};
-$("tb").oninput=calc;
-function pick(sel,attr,hid,cb){document.querySelectorAll(sel).forEach(function(b){b.onclick=function(){document.querySelectorAll(sel).forEach(function(x){x.classList.remove("on");x.setAttribute("aria-pressed","false")});b.classList.add("on");b.setAttribute("aria-pressed","true");$(hid).value=b.getAttribute(attr);calc()}})}
+$("tb").oninput=$("vf").oninput=$("oc").oninput=calc;
+function pick(sel,attr,hid){document.querySelectorAll(sel).forEach(function(b){b.onclick=function(){document.querySelectorAll(sel).forEach(function(x){x.classList.remove("on");x.setAttribute("aria-pressed","false")});b.classList.add("on");b.setAttribute("aria-pressed","true");$(hid).value=b.getAttribute(attr);calc()}})}
 pick("#chips button","data-m","mon");pick(".seg button","data-lt","lt");
+document.querySelectorAll("#chips button").forEach(function(b){b.addEventListener("click",function(){$("mn").value=b.getAttribute("data-m")})});
+$("mn").oninput=function(){var v=Math.max(1,Math.min(24,+this.value||1));$("mon").value=v;document.querySelectorAll("#chips button").forEach(function(x){x.classList.toggle("on",+x.getAttribute("data-m")===v)});calc()};
 $("useit").onclick=function(){$("f8").value=digits($("amt").value)||""};
 calc();
 
@@ -265,11 +280,11 @@ calc();
 function rr(x,a,b,w,h,r,fill){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath();if(fill){x.fillStyle=fill;x.fill()}}
 function card(){
  if(!last||!last.rows){toast("Enter a loan amount first");return}
- var L=last,W=900,F='"Bricolage Grotesque","Segoe UI",Arial,sans-serif',B='"Source Sans 3","Segoe UI",Arial,sans-serif',money=function(v){return "TZS "+fmt(Math.round(v))};
+ var L=last,W=900,F='"Bricolage Grotesque","Segoe UI",Arial,sans-serif',B='"Source Sans 3","Segoe UI",Arial,sans-serif',money=function(v){return "TZS "+fmt2(v)};
  var sum=[["Loan type",L.top?"Top-up":"New loan"],["Loan amount",money(L.P)]];
  if(L.top)sum.push(["Balance to clear",money(L.tb)]);
  sum.push(["Repayment period",L.n+" months"],["Interest","3.5% per month, reducing balance"],["Total payable",money(L.tot)]);
- var rows=L.rows.filter(function(r){return r[1]>0});
+ var rows=L.rows;
  var H=40+200+30+170+36+sum.length*50+20+46+rows.length*44+24+74+70+40;
  var c=document.createElement("canvas");c.width=W;c.height=H;var x=c.getContext("2d");
  var t=function(s,a,b,font,col,al){x.font=font;x.fillStyle=col;x.textAlign=al||"left";x.fillText(s,a,b)};
@@ -283,12 +298,12 @@ function card(){
  var y=40+200+30;
  rr(x,80,y,W-160,170,18,"#2d3e98");
  t("Estimated monthly installment",W/2,y+52,"600 24px "+B,"#d5dbff","center");
- t(money(L.inst),W/2,y+122,"800 56px "+F,"#ffffff","center");
+ t(money(L.inst),W/2,y+122,"800 52px "+F,"#ffffff","center");
  y+=170+36;
  sum.forEach(function(r,i){var by=y+i*50;t(r[0],90,by+30,"400 24px "+B,"#565c6b");t(r[1],W-90,by+30,"700 24px "+F,"#0b0b10","right");x.fillStyle="#e3e5ee";x.fillRect(90,by+44,W-180,2)});
  y+=sum.length*50+20;
  t("Breakdown",90,y+30,"800 26px "+F,"#2d3e98");y+=46;
- rows.forEach(function(r,i){var by=y+i*44;t(r[0],90,by+26,"400 21px "+B,"#565c6b");t(fmt(Math.round(r[1])),W-90,by+26,"600 21px "+F,"#0b0b10","right")});
+ rows.forEach(function(r,i){var by=y+i*44;t(r[0],90,by+26,"400 21px "+B,"#565c6b");t(typeof r[1]==="number"?fmt2(r[1]):r[1],W-90,by+26,"600 21px "+F,"#0b0b10","right")});
  y+=rows.length*44+24;
  t("This is an estimate only. Final terms are confirmed after valuation and approval.",W/2,y+28,"400 18px "+B,"#565c6b","center");
  t("+255 787 631 693  \u00b7  Dar es Salaam, Tanzania  \u00b7  Open 24 hours",W/2,y+56,"600 18px "+B,"#0b0b10","center");
