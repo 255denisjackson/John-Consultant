@@ -2,7 +2,6 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="build-version" content="2026-12-01-brand-blue-2d3e98">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>John Loan Consultant | Car-Backed Loans & Vehicles in Dar es Salaam, Tanzania</title>
 <meta name="description" content="Loans up to TZS 70 million against your car card, car purchase and import financing, CNG installation and port duty loans. Funds in 24–48 working hours. Open 24 hours, all regions of Tanzania.">
@@ -97,7 +96,7 @@ input[type=range]{padding:0;height:8px;accent-color:var(--amber);margin:18px 0 4
 .out{text-align:center;margin-top:20px}.out strong{color:var(--text)}
 .bkd{margin-top:12px;border:0;padding:0}.bkd summary{font-size:.95rem;color:var(--amberd)}
 #bk{display:grid;grid-template-columns:1fr auto;gap:4px 12px;margin:10px 0 0;font-size:.9rem}#bk dd{margin:0;text-align:right;font-weight:600}#bk dt{color:var(--mut)}
-.btn.full{display:block;text-align:center;margin-top:16px}
+.btn.full{display:block;width:100%;text-align:center;margin-top:12px}.btn.full:first-of-type{margin-top:16px}
 .adm{display:none!important}body.authed .adm{display:inline-block!important}
 .veh .pic{position:relative}.veh .pic img{width:100%;height:100%;object-fit:cover;display:block;cursor:pointer}
 .cnt{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.65);color:#fff;font-size:.78rem;padding:2px 8px;border-radius:99px;pointer-events:none}
@@ -143,6 +142,7 @@ body{padding-bottom:72px}#toast{bottom:calc(84px + env(safe-area-inset-bottom,0p
 <div class="out"><span class="small">Your estimated monthly installment</span><strong id="pay">—</strong><span class="small" id="tot"></span></div>
 <details class="bkd"><summary>See the full breakdown</summary><dl id="bk"></dl></details>
 <a class="btn full" id="useit" href="#apply">Apply for this loan</a>
+<button class="btn ghost full" id="dlcard" type="button">Download payment card</button>
 <p class="small">Estimate only. Interest is 3.5% per month on the reducing balance. The installment includes fees, insurance, tracking monitoring and maintenance. If you finish early, interest stops immediately.</p>
 </div>
 </div></div>
@@ -225,7 +225,7 @@ body{padding-bottom:72px}#toast{bottom:calc(84px + env(safe-area-inset-bottom,0p
 </div></section>
 </main>
 
-<footer><div class="wrap"><div><strong>John Loan Consultant</strong><br>Dar es Salaam, Tanzania · Open 24 hours</div><div>Loans are subject to valuation and approval. Terms may change.<br><a href="#top" id="own" style="opacity:.6">Owner login</a> · <a href="#top" id="th" style="opacity:.6">Switch theme</a></div></div></footer>
+<footer><div class="wrap"><div><strong>John Loan Consultant</strong><br>Dar es Salaam, Tanzania · Open 24 hours</div><div>Loans are subject to valuation and approval. Terms may change.<br>Powered by <strong>Denis Jackson</strong><br><a href="#top" id="own" style="opacity:.6">Owner login</a> · <a href="#top" id="th" style="opacity:.6">Switch theme</a></div></div></footer>
 <div class="mbar"><a href="#apply">Apply</a><a class="w" id="wa2" href="#" target="_blank" rel="noopener">WhatsApp</a><a id="tel2" href="#">Call</a></div>
 <div id="toast" role="status"></div>
 
@@ -239,7 +239,7 @@ function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;
 
 /* calculator */
 function digits(v){return +String(v).replace(/\D/g,"")}
-var shown=0;
+var shown=0,last=null;
 function anim(to){var from=shown,t0=performance.now();shown=to;
  if(matchMedia("(prefers-reduced-motion:reduce)").matches){$("pay").textContent="TZS "+fmt(to);return}
  (function s(t){var k=Math.min(1,(t-t0)/350),e=1-Math.pow(1-k,3);$("pay").textContent="TZS "+fmt(Math.round(from+(to-from)*e));if(k<1)requestAnimationFrame(s)})(t0)}
@@ -250,9 +250,9 @@ function calc(){
  if(tb>P){tb=P;$("tb").value=P}
  var r=.035,disb=P-tb,appr=.125*disb*1.18,app=50000*1.18,jr=top?0:50000,ti=top?0:165000,di=top?0:50000,td=top?0:50000;
  var cap=P+appr+app+jr+ti,ins=.007*cap,mon=30000+ins+3540,inst=cap*r/(1-Math.pow(1+r,-n))+mon+(di+td)/n,tot=inst*n,intr=tot-cap-mon*n-(di+td);
- anim(Math.round(inst));$("tot").textContent="Total payable over "+n+" months: TZS "+fmt(Math.round(tot));
+ last={P:P,n:n,top:top,tb:tb,disb:disb,inst:inst,tot:tot,intr:intr};anim(Math.round(inst));$("tot").textContent="Total payable over "+n+" months: TZS "+fmt(Math.round(tot));
  var rows=[["You receive",disb],["Appraisal fee",appr],["Application fee",app],["Joint registration",jr],["Tracking installation",ti],["Monthly monitoring",30000],["Monthly insurance",ins],["Monthly maintenance",3540],["Total interest",intr]];
- bk.innerHTML=rows.filter(function(x){return x[1]>0}).map(function(x){return "<dt>"+x[0]+"</dt><dd>"+fmt(Math.round(x[1]))+"</dd>"}).join("")}
+ last.rows=rows;bk.innerHTML=rows.filter(function(x){return x[1]>0}).map(function(x){return "<dt>"+x[0]+"</dt><dd>"+fmt(Math.round(x[1]))+"</dd>"}).join("")}
 $("amt").oninput=function(){var v=Math.min(digits(this.value),7e7);this.value=v?fmt(v):"";$("rng").value=v;calc()};
 $("rng").oninput=function(){$("amt").value=fmt(+this.value);calc()};
 $("tb").oninput=calc;
@@ -260,6 +260,44 @@ function pick(sel,attr,hid,cb){document.querySelectorAll(sel).forEach(function(b
 pick("#chips button","data-m","mon");pick(".seg button","data-lt","lt");
 $("useit").onclick=function(){$("f8").value=digits($("amt").value)||""};
 calc();
+
+/* downloadable payment card */
+function rr(x,a,b,w,h,r,fill){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath();if(fill){x.fillStyle=fill;x.fill()}}
+function card(){
+ if(!last||!last.rows){toast("Enter a loan amount first");return}
+ var L=last,W=900,F='"Bricolage Grotesque","Segoe UI",Arial,sans-serif',B='"Source Sans 3","Segoe UI",Arial,sans-serif',money=function(v){return "TZS "+fmt(Math.round(v))};
+ var sum=[["Loan type",L.top?"Top-up":"New loan"],["Loan amount",money(L.P)]];
+ if(L.top)sum.push(["Balance to clear",money(L.tb)]);
+ sum.push(["Repayment period",L.n+" months"],["Interest","3.5% per month, reducing balance"],["Total payable",money(L.tot)]);
+ var rows=L.rows.filter(function(r){return r[1]>0});
+ var H=40+200+30+170+36+sum.length*50+20+46+rows.length*44+24+74+70+40;
+ var c=document.createElement("canvas");c.width=W;c.height=H;var x=c.getContext("2d");
+ var t=function(s,a,b,font,col,al){x.font=font;x.fillStyle=col;x.textAlign=al||"left";x.fillText(s,a,b)};
+ x.fillStyle="#e4e7f2";x.fillRect(0,0,W,H);
+ x.save();rr(x,40,40,W-80,H-80,28,"#ffffff");x.clip();
+ var g=x.createLinearGradient(40,40,W-40,240);g.addColorStop(0,"#0a0a0f");g.addColorStop(1,"#2d3e98");x.fillStyle=g;x.fillRect(40,40,W-80,200);
+ x.fillStyle="rgba(191,185,185,.22)";x.beginPath();x.moveTo(W-150,60);x.lineTo(W-40,240);x.lineTo(W-260,240);x.closePath();x.fill();
+ t("John Loan Consultant",80,115,"800 38px "+F,"#ffffff");
+ t("Loan repayment estimate",80,158,"600 24px "+B,"#bfb9b9");
+ t(new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}),80,206,"400 20px "+B,"#c9d1ff");
+ var y=40+200+30;
+ rr(x,80,y,W-160,170,18,"#2d3e98");
+ t("Estimated monthly installment",W/2,y+52,"600 24px "+B,"#d5dbff","center");
+ t(money(L.inst),W/2,y+122,"800 56px "+F,"#ffffff","center");
+ y+=170+36;
+ sum.forEach(function(r,i){var by=y+i*50;t(r[0],90,by+30,"400 24px "+B,"#565c6b");t(r[1],W-90,by+30,"700 24px "+F,"#0b0b10","right");x.fillStyle="#e3e5ee";x.fillRect(90,by+44,W-180,2)});
+ y+=sum.length*50+20;
+ t("Breakdown",90,y+30,"800 26px "+F,"#2d3e98");y+=46;
+ rows.forEach(function(r,i){var by=y+i*44;t(r[0],90,by+26,"400 21px "+B,"#565c6b");t(fmt(Math.round(r[1])),W-90,by+26,"600 21px "+F,"#0b0b10","right")});
+ y+=rows.length*44+24;
+ t("This is an estimate only. Final terms are confirmed after valuation and approval.",W/2,y+28,"400 18px "+B,"#565c6b","center");
+ t("+255 787 631 693  \u00b7  Dar es Salaam, Tanzania  \u00b7  Open 24 hours",W/2,y+56,"600 18px "+B,"#0b0b10","center");
+ x.fillStyle="#0a0a0f";x.fillRect(40,H-110,W-80,70);
+ t("Powered by Denis Jackson",W/2,H-66,"700 24px "+F,"#ffffff","center");
+ x.restore();
+ c.toBlob(function(b){if(!b){toast("Could not create the card");return}
+  var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="payment-card-"+Date.now()+".png";document.body.appendChild(a);a.click();a.remove();toast("Payment card downloaded")},"image/png")}
+$("dlcard").onclick=function(){(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(card)};
 
 /* auto-generated vehicle pictures */
 function shade(h,a){var n=parseInt(h.slice(1),16),r=Math.max(0,Math.min(255,(n>>16)+a)),g=Math.max(0,Math.min(255,((n>>8)&255)+a)),b=Math.max(0,Math.min(255,(n&255)+a));return"rgb("+r+","+g+","+b+")"}
