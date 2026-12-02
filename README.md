@@ -13,12 +13,13 @@ Website for a car-backed loan and vehicle sales agent in Dar es Salaam, Tanzania
 ## Deploy
 Enable GitHub Pages (Settings > Pages > Deploy from branch `main`, root).
 
-## Database setup (Supabase)
-1. Supabase > SQL Editor > run everything in `supabase.sql`.
-2. Authentication > Sign In / Providers: turn OFF "Allow new users to sign up".
-3. Authentication > Users > Add user: create the owner email and password.
-4. Project Settings > API: copy the Project URL and the anon public key.
-5. In `index.html`, paste them into `SUPABASE_URL` and `SUPABASE_KEY`.
-6. Open the site, click "Owner login" in the footer, log in, and add vehicles with photos.
+## Database (Supabase)
+Connected to project `zjbeullwxiphfhxoezoa` (tables `vehicles`, `leads`, `owners`; storage buckets `vehicle-photos`, `lead-photos`).
+Only emails listed in `public.owners` can add, edit or delete vehicles and read applications.
 
-Applications are saved in the `leads` table (photos in the `lead-photos` bucket) and the photo link is added to the WhatsApp message.
+To add the owner:
+1. Supabase dashboard > Authentication > Users > Add user (email + password).
+2. SQL Editor: `insert into public.owners (email) values ('your@email.com');`
+3. On the site, click "Owner login" in the footer and sign in.
+
+Also turn OFF "Allow new users to sign up" under Authentication settings.
