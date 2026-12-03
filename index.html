@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>John Loan Consultant | Car-Backed Loans & Vehicles in Dar es Salaam, Tanzania</title>
 <meta name="description" content="Loans up to TZS 70 million against your car card, car purchase and import financing, CNG installation and port duty loans. Funds in 24–48 working hours. Open 24 hours, all regions of Tanzania.">
@@ -233,6 +234,7 @@ body{padding-bottom:72px}#toast{bottom:calc(84px + env(safe-area-inset-bottom,0p
 <div id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>window.supabase||document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"><\/script>')</script>
 <script>
 var PHONE="255787631693";
 var $=function(i){return document.getElementById(i)};
@@ -374,7 +376,7 @@ function authUI(on){document.body.classList.toggle("authed",on);$("loginbox").hi
 if(sb)sb.auth.getSession().then(function(r){authUI(!!(r.data&&r.data.session))});
 var setupMode=false;
 $("setupbtn").onclick=function(){setupMode=!setupMode;$("setupf").hidden=!setupMode;$("login").textContent=setupMode?"Create admin and log in":"Log in";this.textContent=setupMode?"Back to log in":"First time? Create admin"};
-$("login").onclick=function(){if(!sb){toast("Database not connected");return}
+$("login").onclick=function(){if(!sb){toast("Database not connected. Reload the page with Ctrl+F5 and try again.");return}
  var em=$("em").value.trim(),pw=$("pw").value,btn=$("login");
  var signin=function(){return sb.auth.signInWithPassword({email:em,password:pw}).then(function(r){if(r.error){toast("Login failed: "+r.error.message);return}authUI(true);toast("Logged in")})};
  if(!setupMode){signin();return}
@@ -383,7 +385,7 @@ $("login").onclick=function(){if(!sb){toast("Database not connected");return}
 $("logout").onclick=function(){sb.auth.signOut().then(function(){authUI(false);resetForm()})};
 $("add").onclick=function(){
  var n=$("n").value.trim();if(!n){toast("Enter the vehicle name");return}
- if(!sb){toast("Connect Supabase first (see README)");return}
+ if(!sb){toast("Database not connected. Reload the page with Ctrl+F5 and try again.");return}
  var files=[].slice.call($("ph").files).slice(0,8),b=$("add");b.disabled=true;b.textContent="Saving...";
  Promise.all(files.map(function(f){return upload("vehicle-photos",f)})).then(function(urls){
   var row={name:n,price:+$("p").value||0,body_type:$("t").value,color:$("c").value,details:$("d").value.trim()||"Contact us for details",photos:photosKeep.concat(urls)};
