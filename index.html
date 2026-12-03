@@ -179,7 +179,8 @@ body{padding-bottom:72px}#toast{bottom:calc(84px + env(safe-area-inset-bottom,0p
 <div class="cards" id="grid"></div>
 
 <div class="owner" id="owner">
-<div id="loginbox"><h3>Owner login</h3><div class="form2"><div><label for="em">Email</label><input id="em" type="email" autocomplete="username"></div><div><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password"></div></div><p><button class="btn" id="login" type="button">Log in</button></p></div>
+<div id="loginbox"><h3>Owner login</h3><div class="form2"><div><label for="em">Email</label><input id="em" type="email" autocomplete="username"></div><div><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password"></div></div><div id="setupf" hidden><label for="sc">Setup code</label><input id="sc" autocomplete="off" placeholder="XXXXX-XXXXX-XXXXX-XXXXX"><p class="small">First time only: the email and password you enter here become the admin login.</p></div>
+<p><button class="btn" id="login" type="button">Log in</button> <button class="btn ghost" id="setupbtn" type="button">First time? Create admin</button></p></div>
 <div id="adminbox" hidden><h3 id="atitle">Add a vehicle</h3><p class="small">Upload real photos (up to 8). They are saved to your database and show on the website for every visitor.</p>
 <div class="form2">
 <div><label for="n">Name</label><input id="n" placeholder="Toyota Premio Grade X"></div>
@@ -371,8 +372,14 @@ $("ph").onchange=function(){var h="";[].slice.call(this.files,0,8).forEach(funct
 $("cancel").onclick=resetForm;
 function authUI(on){document.body.classList.toggle("authed",on);$("loginbox").hidden=on;$("adminbox").hidden=!on}
 if(sb)sb.auth.getSession().then(function(r){authUI(!!(r.data&&r.data.session))});
-$("login").onclick=function(){if(!sb){toast("Connect Supabase first (see README)");return}
- sb.auth.signInWithPassword({email:$("em").value.trim(),password:$("pw").value}).then(function(r){if(r.error){toast("Login failed: "+r.error.message);return}authUI(true);toast("Logged in")})};
+var setupMode=false;
+$("setupbtn").onclick=function(){setupMode=!setupMode;$("setupf").hidden=!setupMode;$("login").textContent=setupMode?"Create admin and log in":"Log in";this.textContent=setupMode?"Back to log in":"First time? Create admin"};
+$("login").onclick=function(){if(!sb){toast("Database not connected");return}
+ var em=$("em").value.trim(),pw=$("pw").value,btn=$("login");
+ var signin=function(){return sb.auth.signInWithPassword({email:em,password:pw}).then(function(r){if(r.error){toast("Login failed: "+r.error.message);return}authUI(true);toast("Logged in")})};
+ if(!setupMode){signin();return}
+ btn.disabled=true;
+ sb.rpc("claim_admin",{p_email:em,p_password:pw,p_code:$("sc").value.trim()}).then(function(r){if(r.error){toast(r.error.message);btn.disabled=false;return}toast("Admin created");setupMode=false;$("setupf").hidden=true;btn.textContent="Log in";$("setupbtn").hidden=true;btn.disabled=false;return signin()})};
 $("logout").onclick=function(){sb.auth.signOut().then(function(){authUI(false);resetForm()})};
 $("add").onclick=function(){
  var n=$("n").value.trim();if(!n){toast("Enter the vehicle name");return}

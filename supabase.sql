@@ -20,3 +20,6 @@ create policy "public read lead photos" on storage.objects for select using (buc
 create policy "anyone uploads lead photo" on storage.objects for insert to anon, authenticated with check (bucket_id = 'lead-photos');
 -- To allow an owner to log in and manage vehicles: create the user in Authentication > Users, then run:
 -- insert into public.owners (email) values ('owner@example.com');
+
+-- First-time admin creation (already applied): claim_admin(email, password, setup_code) creates the admin
+-- login once, using a one-time setup code stored hashed in public.admin_setup, then locks itself.

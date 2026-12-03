@@ -17,7 +17,9 @@ Enable GitHub Pages (Settings > Pages > Deploy from branch `main`, root).
 Connected to project `zjbeullwxiphfhxoezoa` (tables `vehicles`, `leads`, `owners`; storage buckets `vehicle-photos`, `lead-photos`).
 Only emails listed in `public.owners` can add, edit or delete vehicles and read applications.
 
-To add the owner:
+First admin (already set up in the database): open the site, click "Owner login", then "First time? Create admin", enter an email, a password (8+ characters) and the one-time setup code. That email becomes the only admin, and the setup code stops working.
+
+Other way to add an owner:
 1. Supabase dashboard > Authentication > Users > Add user (email + password).
 2. SQL Editor: `insert into public.owners (email) values ('your@email.com');`
 3. On the site, click "Owner login" in the footer and sign in.
