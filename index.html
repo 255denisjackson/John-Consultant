@@ -408,7 +408,7 @@ $("send").onclick=function(){
  if(!sb){done("");return}
  var f=$("f9").files[0];
  (f?upload("lead-photos",f):Promise.resolve("")).then(function(url){
-  return sb.from("leads").insert({name:g("f1"),phone:g("f2"),nida:g("f3"),loan_type:g("f4"),car:g("f5"),registration:g("f6"),area:g("f7"),amount:+g("f8")||null,photo_url:url||null}).then(function(){return url})})
+  return sb.from("leads").insert({name:g("f1"),phone:g("f2"),nida:g("f3"),loan_type:g("f4"),car:g("f5"),registration:g("f6"),area:g("f7"),amount:+g("f8")||null,photo_url:url||null,source:"john-loan-consultant"}).then(function(){return url})})
  .catch(function(){return ""}).then(done)};
 </script>
 </body>
