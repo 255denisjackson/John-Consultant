@@ -112,6 +112,9 @@ header :focus-visible,.hero :focus-visible,footer :focus-visible{outline-color:#
 body{padding-bottom:72px}#toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .hero .grid,.two{grid-template-columns:1fr}nav .links{display:none}section{padding:52px 0}.form2{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.dlrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.sch{max-height:260px;overflow:auto;margin-top:10px}#sch{width:100%;border-collapse:collapse;font-size:.8rem}
+#sch th,#sch td{padding:6px 8px;text-align:right;border-bottom:1px solid var(--line)}#sch th{position:sticky;top:0;background:var(--card);color:var(--mut)}#sch td:first-child,#sch th:first-child{text-align:left}
 </style>
 </head>
 <body>
@@ -143,6 +146,7 @@ body{padding-bottom:72px}#toast{bottom:calc(84px + env(safe-area-inset-bottom,0p
 <details class="bkd" id="opt"><summary>Deductions (valuation fee, other charges)</summary><label for="vf">Valuation fee (TZS)</label><input id="vf" type="number" min="0" step="1000" value="0" inputmode="numeric"><label for="oc">Other charges, installation transport (TZS)</label><input id="oc" type="number" min="0" step="1000" value="0" inputmode="numeric"></details>
 <div class="out"><span class="small">Your estimated monthly installment</span><strong id="pay">—</strong><span class="small" id="tot"></span></div>
 <details class="bkd"><summary>See the full breakdown</summary><dl id="bk"></dl></details>
+<details class="bkd"><summary>Month-by-month schedule</summary><div class="dlrow"><button class="btn sm" id="dlsch" type="button">Download image</button><button class="btn sm ghost" id="dlcsv" type="button">Download Excel (CSV)</button></div><div class="sch"><table id="sch"></table></div></details>
 <a class="btn full" id="useit" href="#apply">Apply for this loan</a>
 <button class="btn ghost full" id="dlcard" type="button">Download payment card</button>
 <p class="small">Estimate only. Interest is 3.5% per month on the reducing balance. The installment includes fees, insurance, tracking monitoring and maintenance. If you finish early, interest stops immediately.</p>
@@ -263,7 +267,7 @@ function calc(){
  R.push(["Disbursed loan",disb],["Loan term",n+" months"],["Interest rate",(F.rate*100).toFixed(2)+"%"],["Appraisal fees (on take home)",appr],["Application fee",app]);
  if(jr)R.push(["Joint registration",jr]);if(ti)R.push(["Tracking installation",ti]);if(di)R.push(["Tracking de-installation",di]);if(td)R.push(["Title discharge fee",td]);
  R.push(["Monthly tracking monitoring cost",F.monitor],["Monthly insurance cost",ins],["Monthly maintenance fee",F.maint],["Capitalized costs",capc],["Capitalized loan",cap],["Total interest",intr],["Total loan payable",tot],["Monthly installment payable",inst],["Effective interest rate (p.m)",(F.rate*100).toFixed(2)+"%"],["Effective interest rate (p.a)",(F.rate*1200).toFixed(2)+"%"]);
- last={P:P,n:n,top:top,tb:tb,disb:disb,inst:inst,tot:tot,intr:intr,rows:R};
+ last={P:P,n:n,top:top,tb:tb,disb:disb,inst:inst,tot:tot,intr:intr,rows:R,cap:cap,mon:mon,dd:di+td};if(window.afterCalc)afterCalc();
  anim(inst);$("tot").textContent="Total payable over "+n+" months: TZS "+fmt2(tot);
  bk.innerHTML=R.map(function(x){return "<dt>"+x[0]+"</dt><dd>"+(typeof x[1]==="number"?fmt2(x[1]):x[1])+"</dd>"}).join("")}
 $("amt").oninput=function(){var v=Math.min(digits(this.value),7e7);this.value=v?fmt(v):"";$("rng").value=v;calc()};
@@ -312,6 +316,46 @@ function card(){
  x.restore();
  c.toBlob(function(b){if(!b){toast("Could not create the card");return}
   var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="payment-card-"+Date.now()+".png";document.body.appendChild(a);a.click();a.remove();toast("Payment card downloaded")},"image/png")}
+function schedRows(){var L=last;if(!L||!L.cap)return[];
+ var r=.035,n=L.n,core=L.cap*r/(1-Math.pow(1+r,-n)),ex=L.mon+L.dd/n,bal=L.cap,out=[];
+ for(var k=1;k<=n;k++){var it=bal*r,pr=core-it;bal=bal-pr;out.push([k,core+ex,it,pr,Math.abs(bal)<.005?0:bal])}return out}
+function afterCalc(){var R=schedRows(),s=$("sch");if(!s)return;
+ s.innerHTML="<thead><tr><th>#</th><th>Installment</th><th>Interest</th><th>Principal</th><th>Balance</th></tr></thead><tbody>"+R.map(function(q){return "<tr><td>"+q[0]+"</td><td>"+fmt2(q[1])+"</td><td>"+fmt2(q[2])+"</td><td>"+fmt2(q[3])+"</td><td>"+fmt2(q[4])+"</td></tr>"}).join("")+"</tbody>"}
+function jPhone(){return "+"+PHONE.replace(/^(\d{3})(\d{3})(\d{3})(\d{3})$/,"$1 $2 $3 $4")}
+function schedCard(){
+ var R=schedRows();if(!R.length){toast("Enter a loan amount first");return}
+ var L=last,W=900,H=624+R.length*38,F='"Bricolage Grotesque","Segoe UI",Arial,sans-serif',B='"Source Sans 3","Segoe UI",Arial,sans-serif',m=function(v){return "TZS "+fmt2(v)};
+ var c=document.createElement("canvas");c.width=W;c.height=H;var x=c.getContext("2d");
+ var t=function(s,a,b,font,col,al){x.font=font;x.fillStyle=col;x.textAlign=al||"left";x.fillText(s,a,b)};
+ x.fillStyle="#05060c";x.fillRect(0,0,W,H);
+ var g=x.createLinearGradient(30,30,W-30,H-30);g.addColorStop(0,"#0a0a0f");g.addColorStop(1,"#2d3e98");rr(x,30,30,W-60,H-60,30,g);
+ var d=new Date(),ref="JLC-"+d.getFullYear()+("0"+(d.getMonth()+1)).slice(-2)+("0"+d.getDate()).slice(-2)+"-"+Math.floor(1000+Math.random()*9000);
+ x.fillStyle="#bfb9b9";x.beginPath();x.arc(110,104,30,0,Math.PI*2);x.fill();t("J",110,116,"800 32px "+F,"#0a0a0f","center");
+ t("John Loan Consultant",156,110,"800 34px "+F,"#ffffff");t("Repayment schedule",156,140,"400 18px "+B,"#bfb9b9");
+ x.strokeStyle="#bfb9b9";x.lineWidth=2.5;rr(x,W-66-170,70,170,38,19);x.stroke();t("SCHEDULE",W-66-85,95,"700 16px "+B,"#bfb9b9","center");
+ t("Ref "+ref,W-66,140,"700 16px "+B,"#bfb9b9","right");
+ t(d.toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}),W-66,162,"400 16px "+B,"#c9d1ff","right");
+ x.fillStyle="rgba(255,255,255,.14)";x.fillRect(66,184,W-132,2);
+ x.save();rr(x,66,210,W-132,150,26,"rgba(255,255,255,.08)");x.clip();x.fillStyle="rgba(191,185,185,.12)";x.beginPath();x.moveTo(W-200,210);x.lineTo(W-66,210);x.lineTo(W-66,360);x.lineTo(W-330,360);x.closePath();x.fill();x.restore();
+ t("MONTHLY INSTALLMENT",96,252,"700 18px "+B,"#bfb9b9");
+ var px=50;while(px>12){x.font="800 "+px+"px "+F;if(x.measureText(m(L.inst)).width<=W-192)break;px--}t(m(L.inst),96,312,"800 "+px+"px "+F,"#ffffff");
+ t(L.n+" months  \u00b7  loan "+m(L.P),96,342,"400 19px "+B,"#c9d1ff");
+ var cx=[90,330,505,680,836];
+ t("#",cx[0],404,"700 17px "+B,"#bfb9b9");["Installment","Interest","Principal","Balance"].forEach(function(h,i){t(h,cx[i+1],404,"700 17px "+B,"#bfb9b9","right")});
+ R.forEach(function(q,i){var ry=416+i*38;if(i%2===0)rr(x,60,ry,W-120,38,8,"rgba(255,255,255,.07)");
+  t(String(q[0]),cx[0],ry+26,"700 18px "+B,"#ffffff");[1,2,3,4].forEach(function(j){t(fmt2(q[j]),cx[j],ry+26,"400 18px "+B,j===4?"#c9d1ff":"#ffffff","right")})});
+ var y5=416+R.length*38+34;
+ t("Estimate only. Final terms are confirmed after valuation and approval.",W/2,y5,"400 17px "+B,"#bfb9b9","center");
+ t(jPhone()+"  \u00b7  Dar es Salaam, Tanzania  \u00b7  Open 24 hours",W/2,y5+28,"700 17px "+B,"#ffffff","center");
+ x.save();rr(x,30,30,W-60,H-60,30);x.clip();x.fillStyle="#bfb9b9";x.fillRect(30,y5+52,W-60,H-30-(y5+52));x.restore();
+ t("Powered by Denis Jackson",W/2,y5+112,"800 28px "+F,"#0a0a0f","center");
+ c.toBlob(function(b){if(!b){toast("Could not create the card");return}var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="john-loan-consultant-schedule-"+L.n+"m-"+Date.now()+".png";document.body.appendChild(a);a.click();a.remove();toast("Schedule downloaded")},"image/png")}
+function schedCsv(){var R=schedRows();if(!R.length){toast("Enter a loan amount first");return}
+ var csv="\ufeffMonth,Installment,Interest,Principal,Balance\r\n"+R.map(function(q){return [q[0],q[1].toFixed(2),q[2].toFixed(2),q[3].toFixed(2),q[4].toFixed(2)].join(",")}).join("\r\n");
+ var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.download="john-loan-consultant-schedule-"+last.n+"m.csv";document.body.appendChild(a);a.click();a.remove();toast("Schedule downloaded")}
+$("dlsch").onclick=function(){(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(schedCard)};
+$("dlcsv").onclick=schedCsv;
+afterCalc();
 $("dlcard").onclick=function(){(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(card)};
 
 /* auto-generated vehicle pictures */
