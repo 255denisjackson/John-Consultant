@@ -5,14 +5,14 @@
 <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>John Loan Consultant | Car-Backed Loans & Vehicles in Dar es Salaam, Tanzania</title>
-<meta name="description" content="Loans up to TZS 70 million against your car card, car purchase and import financing, CNG installation and port duty loans. Funds in 24–48 working hours. Open 24 hours, all regions of Tanzania.">
+<meta name="description" content="Loans up to TZS 70 million against your car card, car purchase and import financing, CNG installation and port duty loans. Funds in 24–48 working hours. Open 24 hours, all regions of Tanzania. Repay up to 5 years.">
 <meta name="keywords" content="mkopo wa gari, car loan Tanzania, mkopo kwa kadi ya gari, loan against car card Dar es Salaam, mkopo wa fedha cash, car financing Tanzania, John Loan Consultant">
 <meta name="theme-color" content="#2d3e98">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="https://www.example.com/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="John Loan Consultant | Mkopo wa Gari na Fedha Cash, Tanzania">
-<meta property="og:description" content="Borrow up to TZS 70M with your car card. Fast approval, 3.5% monthly on reducing balance, repay up to 2 years.">
+<meta property="og:description" content="Borrow up to TZS 70M with your car card. Fast approval, 3.5% monthly on reducing balance, repay up to 5 years.">
 <meta property="og:locale" content="en_TZ">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="geo.region" content="TZ-02"><meta name="geo.placename" content="Dar es Salaam">
@@ -117,6 +117,8 @@ body{padding-bottom:72px}#toast{bottom:calc(84px + env(safe-area-inset-bottom,0p
 .sch{max-height:260px;overflow:auto;margin-top:10px}#sch{width:100%;border-collapse:collapse;font-size:.8rem}
 #sch th,#sch td{padding:6px 8px;text-align:right;border-bottom:1px solid var(--line)}#sch th{position:sticky;top:0;background:var(--card);color:var(--mut)}#sch td:first-child,#sch th:first-child{text-align:left}
 #dbs{font-weight:600}#dbs::before{content:"\25CF  "}#dbs.ok{color:#1a8f55}#dbs.bad{color:#c0392b}
+.chips{flex-wrap:wrap}.chips button{min-width:56px}
+.chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.chips input{width:100%;flex:none}
 </style>
 </head>
 <body>
@@ -132,7 +134,7 @@ body{padding-bottom:72px}#toast{bottom:calc(84px + env(safe-area-inset-bottom,0p
 <h1>Your car can unlock up to <em>TZS 70 million.</em></h1>
 <p>Mkopo wa haraka kwa kadi ya gari. Borrow against your car, buy a car with part-financing, or pay port duty, with a simple process and funds in 24–48 working hours.</p>
 <div class="cta"><a class="btn" href="#apply">Apply for a loan</a><a class="btn ghost" href="#vehicles">Browse vehicles</a></div>
-<div class="facts"><div><b>3.5%</b>per month, reducing balance</div><div><b>2 years</b>maximum repayment</div><div><b>24 hrs</b>open every day</div></div>
+<div class="facts"><div><b>3.5%</b>per month, reducing balance</div><div><b>5 years</b>maximum repayment</div><div><b>24 hrs</b>open every day</div></div>
 </div>
 <div class="calc" aria-labelledby="ct">
 <div class="seg" role="group" aria-label="Loan type"><button type="button" class="on" data-lt="new" aria-pressed="true">New loan</button><button type="button" data-lt="top" aria-pressed="false">Top-up</button></div>
@@ -143,7 +145,8 @@ body{padding-bottom:72px}#toast{bottom:calc(84px + env(safe-area-inset-bottom,0p
 <div class="rl"><span>1M</span><span>35M</span><span>70M</span></div>
 <div id="tpw" hidden><label for="tb">Existing balance to clear (TZS)</label><input id="tb" type="number" min="0" step="100000" value="0" inputmode="numeric"></div>
 <div class="lab">Repayment period</div>
-<div class="chips" id="chips" role="group" aria-label="Repayment period"><button type="button" data-m="6">6 mo</button><button type="button" data-m="12">12 mo</button><button type="button" data-m="18">18 mo</button><button type="button" data-m="24" class="on">24 mo</button><input id="mn" type="number" min="1" max="24" value="24" aria-label="Custom months" title="Custom months (1 to 24)"></div>
+<div class="chips" id="chips" role="group" aria-label="Repayment period"><button type="button" data-m="6">6 mo</button><button type="button" data-m="12">12 mo</button><button type="button" data-m="24" class="on">24 mo</button><button type="button" data-m="36">36 mo</button><button type="button" data-m="60">60 mo</button><input id="mn" type="number" min="1" max="60" value="24" aria-label="Custom months" title="Custom months (1 to 60)"></div>
+<div class="small" id="yrs" style="margin-top:6px"></div>
 <input type="hidden" id="lt" value="new"><input type="hidden" id="mon" value="24">
 <details class="bkd" id="opt"><summary>Deductions (valuation fee, other charges)</summary><label for="vf">Valuation fee (TZS)</label><input id="vf" type="number" min="0" step="1000" value="0" inputmode="numeric"><label for="oc">Other charges, installation transport (TZS)</label><input id="oc" type="number" min="0" step="1000" value="0" inputmode="numeric"></details>
 <div class="out"><span class="small">Your estimated monthly installment</span><strong id="pay">—</strong><span class="small" id="tot"></span></div>
@@ -172,7 +175,7 @@ body{padding-bottom:72px}#toast{bottom:calc(84px + env(safe-area-inset-bottom,0p
 <ul class="tick"><li>Kadi ya gari in the borrower’s name</li><li>NIDA identity card</li><li>One guarantor (mdhamini)</li><li>Last 6 months bank statement</li><li>Driving licence</li><li>Visit our office for professional valuation and signing</li></ul>
 <p class="small">Government employees: the process is faster with car card, NIDA and driving licence only. The phone number used must be registered in your name.</p></div>
 <div class="card"><h3>Timeline and limits</h3>
-<ul class="tick"><li>Car card as collateral: up to TZS 70 million</li><li>House or land as collateral: up to TZS 80 million (longer legal process)</li><li>Car collateral: funds in 24 to 48 working hours after inspection and signing</li><li>Repay over 6 months up to 2 years, your choice</li></ul>
+<ul class="tick"><li>Car card as collateral: up to TZS 70 million</li><li>House or land as collateral: up to TZS 80 million (longer legal process)</li><li>Car collateral: funds in 24 to 48 working hours after inspection and signing</li><li>Repay from 1 month up to 5 years (60 months), your choice</li></ul>
 <h3 style="margin-top:22px">Car purchase split</h3>
 <p class="small" style="margin:0">Yard in Tanzania</p><div class="split" role="img" aria-label="Customer pays 55 percent, we pay 45 percent"><span class="u" style="width:55%">You 55%</span><span class="c" style="width:45%">We 45%</span></div>
 <p class="small" style="margin:12px 0 0">Imported from outside</p><div class="split" role="img" aria-label="Customer pays 45 percent, we pay 55 percent"><span class="u" style="width:45%">You 45%</span><span class="c" style="width:55%">We 55%</span></div>
@@ -221,6 +224,7 @@ body{padding-bottom:72px}#toast{bottom:calc(84px + env(safe-area-inset-bottom,0p
 <h2>Common questions</h2>
 <details><summary>Do I need to own a car?</summary><p>Yes. The car card must carry your name. If you use a house or land instead, the limit is up to TZS 80 million.</p></details>
 <details><summary>How much interest will I pay?</summary><p>3.5% per month on the reducing balance. Pay off early and interest stops immediately.</p></details>
+<details><summary>How long can I take to repay?</summary><p>You choose, from 1 month up to 5 years (60 months). The interest rate stays 3.5% per month on the reducing balance, and if you finish early, interest stops immediately.</p></details>
 <details><summary>How fast will I get the money?</summary><p>With a car as collateral, 24 to 48 working hours after inspection and signing. House or land takes longer because of the legal process.</p></details>
 <details><summary>Where is the money sent?</summary><p>To your mobile phone, which must be registered in your name. You still visit our office with the car and card for verification.</p></details>
 <details><summary>Do you serve my region?</summary><p>Yes, we serve every region of Tanzania and all car categories A to E.</p></details>
@@ -256,8 +260,8 @@ function anim(to){var from=shown,t0=performance.now();shown=to;
  if(matchMedia("(prefers-reduced-motion:reduce)").matches){$("pay").textContent="TZS "+fmt2(to);return}
  (function s(t){var k=Math.min(1,(t-t0)/350),e=1-Math.pow(1-k,3);$("pay").textContent="TZS "+fmt2(k<1?from+(to-from)*e:to);if(k<1)requestAnimationFrame(s)})(t0)}
 function calc(){
- var F=FEES,P=Math.min(digits($("amt").value),7e7),n=Math.max(1,Math.min(24,+$("mon").value||1)),top=$("lt").value==="top",tb=top?(+$("tb").value||0):0,vf=top?0:(+$("vf").value||0),oc=top?0:(+$("oc").value||0),bk=$("bk");
- $("tpw").hidden=!top;$("opt").hidden=top;
+ var F=FEES,P=Math.min(digits($("amt").value),7e7),n=Math.max(1,Math.min(60,+$("mon").value||1)),top=$("lt").value==="top",tb=top?(+$("tb").value||0):0,vf=top?0:(+$("vf").value||0),oc=top?0:(+$("oc").value||0),bk=$("bk");
+ $("tpw").hidden=!top;(function(){var y=Math.floor(n/12),m=n%12,t=[];if(y)t.push(y+(y==1?" year":" years"));if(m)t.push(m+(m==1?" month":" months"));$("yrs").textContent=n+" months = "+t.join(" ")})();$("opt").hidden=top;
  if(!P){$("pay").textContent="—";$("tot").textContent="Enter an amount up to 70,000,000";bk.innerHTML="";shown=0;return}
  if(tb>P){tb=P;$("tb").value=P}
  var disb=P-tb-vf-oc,appr=F.apprPct*(top?P-tb:P)*F.vat,app=F.appFee*F.vat,jr=F.jr,ti=top?0:F.trackInst,di=top?0:F.deInst,td=top?0:F.title;
@@ -280,7 +284,7 @@ $("tb").oninput=$("vf").oninput=$("oc").oninput=calc;
 function pick(sel,attr,hid){document.querySelectorAll(sel).forEach(function(b){b.onclick=function(){document.querySelectorAll(sel).forEach(function(x){x.classList.remove("on");x.setAttribute("aria-pressed","false")});b.classList.add("on");b.setAttribute("aria-pressed","true");$(hid).value=b.getAttribute(attr);calc()}})}
 pick("#chips button","data-m","mon");pick(".seg button","data-lt","lt");
 document.querySelectorAll("#chips button").forEach(function(b){b.addEventListener("click",function(){$("mn").value=b.getAttribute("data-m")})});
-$("mn").oninput=function(){var v=Math.max(1,Math.min(24,+this.value||1));$("mon").value=v;document.querySelectorAll("#chips button").forEach(function(x){x.classList.toggle("on",+x.getAttribute("data-m")===v)});calc()};
+$("mn").oninput=function(){var v=Math.max(1,Math.min(60,+this.value||1));$("mon").value=v;document.querySelectorAll("#chips button").forEach(function(x){x.classList.toggle("on",+x.getAttribute("data-m")===v)});calc()};
 $("useit").onclick=function(){$("f8").value=digits($("amt").value)||""};
 calc();
 
