@@ -415,12 +415,12 @@ function render(){
  cars.forEach(function(v,i){
   if(f&&v.body_type!==f)return;if(q&&(v.name+" "+(v.details||"")).toLowerCase().indexOf(q)<0)return;k++;
   var ps=v.photos||[],j=v._i||0,pic=ps.length?'<img src="'+esc(ps[j])+'" alt="'+esc(v.name)+'" loading="lazy">'+(ps.length>1?'<span class="cnt">'+(j+1)+'/'+ps.length+'</span>':''):carSVG(v.body_type,v.color);
-  h+='<article class="card veh"><div class="pic" data-i="'+i+'">'+pic+'</div><div class="b"><h3>'+esc(v.name)+'</h3><div class="price">'+(v.price?"TZS "+fmt(v.price):"Call for price")+'</div><p>'+esc(v.details||"")+'</p><div style="margin-top:auto;display:flex;gap:8px;flex-wrap:wrap;padding-top:8px"><a class="btn sm" href="https://wa.me/'+PHONE+'?text='+encodeURIComponent("Hello, I am interested in the "+v.name)+'" target="_blank" rel="noopener">Ask about this car</a>'+(v.id?'<button class="btn sm ghost adm" data-e="'+i+'" type="button">Edit</button><button class="btn sm ghost adm" data-d="'+i+'" type="button">Remove</button>':'')+'</div></div></article>'});
+  h+='<article class="card veh"><div class="pic" data-i="'+i+'">'+pic+'</div><div class="b"><h3>'+esc(v.name)+'</h3><div class="price">'+(v.price?"TZS "+fmt(v.price):"Call for price")+'</div><p>'+esc(v.details||"")+'</p><div style="margin-top:auto;display:flex;gap:8px;flex-wrap:wrap;padding-top:8px"><a class="btn sm" href="https://wa.me/'+PHONE+'?text='+encodeURIComponent("Hello, I am interested in the "+v.name)+'" target="_blank" rel="noopener">Ask about this car</a><button class="btn sm ghost" data-c="'+i+'" type="button">Download card</button>'+(v.id?'<button class="btn sm ghost adm" data-e="'+i+'" type="button">Edit</button><button class="btn sm ghost adm" data-d="'+i+'" type="button">Remove</button>':'')+'</div></div></article>'});
  $("grid").innerHTML=h||'<p class="lead">No vehicles match.</p>';$("cnt").textContent=k+" vehicle"+(k==1?"":"s")}
 function resetForm(){editId=null;photosKeep=[];["n","p","d"].forEach(function(i){$(i).value=""});$("ph").value="";$("prev").innerHTML="";$("atitle").textContent="Add a vehicle";$("cancel").hidden=true}
 $("q").oninput=$("ft").onchange=render;
 $("grid").onclick=function(e){
- var pc=e.target.closest(".pic"),eb=e.target.closest("[data-e]"),db=e.target.closest("[data-d]");
+ var cb=e.target.closest("[data-c]");if(cb){vehCard(+cb.dataset.c);return}var pc=e.target.closest(".pic"),eb=e.target.closest("[data-e]"),db=e.target.closest("[data-d]");
  if(eb){var v=cars[+eb.dataset.e];editId=v.id;photosKeep=(v.photos||[]).slice();$("n").value=v.name;$("p").value=v.price||"";$("t").value=v.body_type;$("c").value=v.color||"#c0c6cc";$("d").value=v.details||"";$("atitle").textContent="Edit vehicle";$("cancel").hidden=false;$("prev").textContent=photosKeep.length+" photo(s) kept. Choose files to add more.";document.body.classList.add("admin");$("owner").scrollIntoView();return}
  if(db){var d=cars[+db.dataset.d];if(confirm("Remove "+d.name+"?"))sb.from("vehicles").delete().eq("id",d.id).then(function(){load();toast("Vehicle removed")});return}
  if(pc){var c=cars[+pc.dataset.i];if(c.photos&&c.photos.length>1){c._i=((c._i||0)+1)%c.photos.length;render()}}};
@@ -468,6 +468,73 @@ $("send").onclick=function(){
  .catch(function(){return ""}).then(done)};
 
 $("postbtn").onclick=function(){$("own").click()};
+
+/* ===== vehicle card download ===== */
+var VC={F:'"Bricolage Grotesque","Segoe UI",Arial,sans-serif',B:'"Source Sans 3","Segoe UI",Arial,sans-serif',bg:"#05060c",g0:"#0a0a0f",g1:"#2d3e98",accent:"#bfb9b9",text:"#ffffff",muted:"#bfb9b9",panel:"rgba(255,255,255,.08)",panel2:"rgba(255,255,255,.10)",c1:"#7f93ff",c2:"#bfb9b9",dark:"#0a0a0f",band:"#bfb9b9",ref:"JLC",file:"john-loan-consultant",brand:"John Loan Consultant",logo:"J"};
+function vcPhone(){return typeof phoneText==="function"?phoneText():jPhone()}
+function vcWrap(x,text,maxW,maxLines){var w=String(text||"").split(/\s+/).filter(Boolean),lines=[],cur="",i=0;
+ for(;i<w.length;i++){var t=cur?cur+" "+w[i]:w[i];if(x.measureText(t).width<=maxW||!cur)cur=t;else{lines.push(cur);cur=w[i];if(lines.length===maxLines)break}}
+ var cut=false;if(lines.length===maxLines)cut=true;else if(cur)lines.push(cur);
+ if(cut){var l=lines[maxLines-1];while(x.measureText(l+"\u2026").width>maxW&&l.length>1)l=l.slice(0,-1);lines[maxLines-1]=l+"\u2026"}
+ return lines}
+function vcSpecs(v){var t=(v.name||"")+" "+(v.details||""),sp=[["Body type",v.body_type||"-"]],m;
+ m=t.match(/\b((?:19|20)\d{2}(?:\/\d{2})?)\b(?!\s?(?:cc|km))/i);if(m)sp.push(["Model year",m[1]]);
+ m=t.match(/\b(\d[\d,.]*\s?cc)\b/i);if(m)sp.push(["Engine",m[1].replace(/\s+/g,"").toLowerCase()]);
+ m=t.match(/\b(\d[\d,]*\s?km)\b/i);if(m)sp.push(["Mileage",m[1].replace(/\s+/g," ")]);
+ m=t.match(/\b(\d)\s?seats?\b/i);if(m)sp.push(["Seats",m[1]]);
+ m=t.match(/\b(petrol|diesel|hybrid|electric)\b/i);if(m)sp.push(["Fuel",m[1].charAt(0).toUpperCase()+m[1].slice(1).toLowerCase()]);
+ return sp.slice(0,6)}
+function vcImage(v){return new Promise(function(ok){
+ function svg(){var s=carSVG(v.body_type,v.color).replace("<svg ",'<svg width="640" height="360" '),im=new Image();im.onload=function(){ok(im)};im.onerror=function(){ok(null)};im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(s)}
+ var ps=v.photos||[];if(!ps.length){svg();return}
+ var im=new Image();im.crossOrigin="anonymous";im.onload=function(){ok(im)};im.onerror=svg;im.src=ps[0]})}
+function vcPaint(x,H,v,img){
+ var W=900,T=VC,F=T.F,B=T.B,sp=vcSpecs(v);
+ var t=function(s,a,b,font,col,al){x.font=font;x.fillStyle=col;x.textAlign=al||"left";x.fillText(s,a,b)};
+ var fit=function(s,a,b,px,wt,col,maxW,al){while(px>12){x.font=wt+" "+px+"px "+F;if(x.measureText(s).width<=maxW)break;px--}t(s,a,b,wt+" "+px+"px "+F,col,al)};
+ x.fillStyle=T.bg;x.fillRect(0,0,W,H);
+ var g=x.createLinearGradient(30,30,W-30,H-30);g.addColorStop(0,T.g0);g.addColorStop(1,T.g1);rr(x,30,30,W-60,H-60,30,g);
+ var d=new Date(),ref=T.ref+"-"+d.getFullYear()+("0"+(d.getMonth()+1)).slice(-2)+("0"+d.getDate()).slice(-2)+"-"+Math.floor(1000+Math.random()*9000);
+ x.fillStyle=T.accent;x.beginPath();x.arc(110,104,30,0,Math.PI*2);x.fill();t(T.logo,110,116,"800 32px "+F,T.dark,"center");
+ t(T.brand,156,110,"800 34px "+F,T.text);t("Vehicle for sale",156,140,"400 18px "+B,T.muted);
+ x.strokeStyle=T.accent;x.lineWidth=2.5;rr(x,W-66-170,70,170,38,19);x.stroke();t("VEHICLE CARD",W-66-85,95,"700 15px "+B,T.accent,"center");
+ t("Ref "+ref,W-66,140,"700 16px "+B,T.muted,"right");
+ t(d.toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}),W-66,162,"400 16px "+B,T.muted,"right");
+ x.fillStyle="rgba(255,255,255,.14)";x.fillRect(66,184,W-132,2);
+ x.save();var pg=x.createLinearGradient(0,206,0,638);pg.addColorStop(0,"#eef2f5");pg.addColorStop(1,"#cdd6dc");rr(x,66,206,768,432,24,pg);x.clip();
+ if(img){var s=Math.max(768/img.width,432/img.height),w=img.width*s,h=img.height*s;x.drawImage(img,66+(768-w)/2,206+(432-h)/2,w,h)}
+ x.restore();
+ var y=694;fit(v.name,66,y,42,"800",T.text,768);
+ y+=34;t(sp.slice(0,3).map(function(q){return q[1]}).join("  \u00b7  "),66,y,"500 20px "+B,T.muted);
+ y+=62;fit(v.price?"TZS "+fmt(v.price):"Call for price",66,y,46,"800",T.accent,768);
+ y+=34;
+ sp.forEach(function(q,i){var tx=66+(i%3)*260,ty=y+Math.floor(i/3)*90;rr(x,tx,ty,248,78,16,T.panel);t(q[0],tx+18,ty+30,"500 16px "+B,T.muted);fit(q[1],tx+18,ty+62,22,"800",T.text,212)});
+ y+=Math.ceil(sp.length/3)*90+14;
+ x.font="400 19px "+B;var ln=vcWrap(x,v.details,768,4);
+ ln.forEach(function(l,i){t(l,66,y+20+i*28,"400 19px "+B,T.text)});
+ y+=ln.length*28+36;
+ var p=+v.price||0,cust=Math.round(p*.55),fin=p-cust;
+ rr(x,66,y,768,300,24,T.panel2);
+ t("NEED A LOAN FOR THIS CAR?",96,y+46,"800 20px "+B,T.accent);
+ t("Buying from a yard inside Tanzania (not imported)",96,y+76,"400 17px "+B,T.muted);
+ var bx=96,bw=708,by=y+100;
+ x.save();rr(x,bx,by,bw,40,20);x.clip();x.fillStyle=T.c1;x.fillRect(bx,by,bw*.55,40);x.fillStyle=T.c2;x.fillRect(bx+bw*.55,by,bw*.45,40);x.restore();
+ t("You pay 55%",bx+bw*.275,by+27,"800 18px "+B,T.dark,"center");t("We pay 45%",bx+bw*.775,by+27,"800 18px "+B,T.dark,"center");
+ rr(x,96,y+168,14,14,4,T.c1);t("You pay (55%)",118,y+181,"500 17px "+B,T.muted);fit(p?"TZS "+fmt(cust):"Ask for the price",96,y+220,26,"800",T.text,330);
+ rr(x,466,y+168,14,14,4,T.c2);t("We pay (45%)",488,y+181,"500 17px "+B,T.muted);fit(p?"TZS "+fmt(fin):"Ask for the price",466,y+220,26,"800",T.text,330);
+ t("Estimate only. Cars imported from outside Tanzania use a different split, so ask us.",W/2,y+268,"400 16px "+B,T.muted,"center");
+ y+=300+34;
+ t("Prices and terms are confirmed after valuation and approval.",W/2,y,"400 17px "+B,T.muted,"center");
+ t(vcPhone()+"  \u00b7  Dar es Salaam, Tanzania  \u00b7  Open 24 hours",W/2,y+28,"700 17px "+B,T.text,"center");
+ var by2=y+52;
+ x.save();rr(x,30,30,W-60,H-60,30);x.clip();x.fillStyle=T.band;x.fillRect(30,by2,W-60,96+60);x.restore();
+ t("Powered by Denis Jackson",W/2,by2+58,"800 28px "+F,T.dark,"center");
+ return by2+96+30}
+function vehCard(i){var v=cars[i];if(!v)return;toast("Preparing the vehicle card...");
+ (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(function(){return vcImage(v)}).then(function(img){
+  var s0=document.createElement("canvas");s0.width=900;s0.height=3000;var H=vcPaint(s0.getContext("2d"),3000,v,img);
+  var c=document.createElement("canvas");c.width=900;c.height=H;vcPaint(c.getContext("2d"),H,v,img);
+  c.toBlob(function(b){if(!b){toast("Could not create the card");return}var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=VC.file+"-vehicle-"+String(v.name||"car").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")+".png";document.body.appendChild(a);a.click();a.remove();toast("Vehicle card downloaded")},"image/png")})}
 </script>
 </body>
 </html>
